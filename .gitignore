@@ -1,0 +1,18 @@
+# Local backups of the deck (not for sharing)
+Cyber_Guardian_Career_Day.backup.pptx
+Cyber_Guardian_Career_Day.before-activity3.pptx
+*.backup.pptx
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

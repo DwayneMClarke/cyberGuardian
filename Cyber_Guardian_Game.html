@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Guardian</title>
+<style>
+  :root{
+    --navy:#111634; --navy2:#1B2150; --cyan:#22D3EE; --lime:#A3E635;
+    --yellow:#FACC15; --coral:#F87171; --green:#16A34A; --red:#DC2626;
+    --white:#fff; --muted:#9AA0C8;
+  }
+  *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+  body{margin:0;background:var(--navy);color:var(--white);min-height:100vh}
+  header{background:var(--navy2);display:flex;align-items:center;gap:16px;
+    padding:14px 24px;flex-wrap:wrap}
+  header .brand{color:var(--cyan);font-weight:800;font-size:22px}
+  header .spacer{flex:1}
+  nav button{background:var(--navy2);color:#fff;border:0;font-size:16px;
+    padding:8px 16px;border-radius:8px;cursor:pointer}
+  nav button:hover{background:var(--cyan);color:var(--navy)}
+  main{max-width:980px;margin:0 auto;padding:32px 20px;text-align:center}
+  h1{font-size:46px;margin:18px 0 6px;font-weight:800}
+  .sub{color:var(--muted);font-size:22px;margin-bottom:28px}
+  .hidden{display:none}
+  /* menu */
+  .cards{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .card{background:var(--navy2);border-radius:18px;padding:34px 44px;cursor:pointer;
+    transition:transform .1s;min-width:260px}
+  .card:hover{transform:translateY(-4px)}
+  .card .emoji{font-size:60px}
+  .card .t{font-size:28px;font-weight:800;margin:10px 0 4px}
+  .card .d{color:var(--muted);font-size:16px}
+  /* password */
+  input#pwInput{font-family:Consolas,monospace;font-size:38px;font-weight:700;
+    text-align:center;width:min(520px,92%);padding:14px;border-radius:12px;
+    border:0;background:#fff;color:var(--navy)}
+  .meter{width:min(640px,92%);height:34px;background:var(--navy2);border-radius:18px;
+    margin:26px auto;overflow:hidden}
+  .meter > div{height:100%;width:0;background:var(--coral);transition:width .15s,background .15s}
+  .verdict{font-size:32px;font-weight:800;margin-top:8px;min-height:42px}
+  .time{font-size:22px;min-height:30px}
+  .chips{margin-top:26px}
+  .chips .lbl{color:var(--yellow);font-size:16px;margin-bottom:8px}
+  .chip{background:var(--navy2);color:#fff;border:0;font-family:Consolas,monospace;
+    font-size:16px;padding:6px 14px;border-radius:8px;margin:4px;cursor:pointer}
+  .chip:hover{background:var(--cyan);color:var(--navy)}
+  /* phish */
+  .score{color:var(--yellow);font-size:22px;margin-bottom:16px}
+  .bubble{background:var(--navy2);border-radius:16px;padding:38px;font-size:24px;
+    max-width:820px;margin:0 auto 24px}
+  .answers{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+  .answers button{font-size:24px;font-weight:800;border:0;border-radius:12px;
+    padding:18px 30px;cursor:pointer}
+  .b-phish{background:var(--coral);color:#fff}
+  .b-real{background:var(--lime);color:var(--navy)}
+  .answers button:disabled{opacity:.55;cursor:default}
+  .feedback{font-size:22px;margin:22px auto;max-width:880px;min-height:30px}
+  .next{background:var(--cyan);color:var(--navy);font-size:22px;font-weight:800;
+    border:0;border-radius:12px;padding:12px 26px;cursor:pointer;margin-top:6px}
+  /* pattern */
+  .pat-context{font-size:22px;color:var(--cyan);margin:12px auto 22px;
+    max-width:860px;line-height:1.4}
+  .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;
+    max-width:980px;margin:0 auto 18px}
+  .tile{background:var(--navy2);color:#fff;border:0;border-radius:12px;
+    padding:18px 16px;cursor:pointer;font-size:18px;font-weight:700;
+    min-width:150px;min-height:90px;max-width:260px;
+    transition:transform .1s, background .15s}
+  .tile:hover:not(:disabled){transform:translateY(-3px);background:var(--cyan);color:var(--navy)}
+  .tile:disabled{cursor:default;opacity:.85}
+  .tile.correct{background:var(--lime);color:var(--navy);opacity:1}
+  .tile.wrong{background:var(--coral);color:#fff;opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">🛡 CYBER GUARDIAN</span>
+  <span class="spacer"></span>
+  <nav>
+    <button onclick="show('menu')">Menu</button>
+    <button onclick="show('pw')">Password Power</button>
+    <button onclick="show('phish');loadPhish()">Phish or Real?</button>
+    <button onclick="show('social');loadSocial()">Sneaky Questions</button>
+    <button onclick="show('pattern');loadPattern()">Spot the Odd One</button>
+  </nav>
+</header>
+
+<!-- MENU -->
+<main id="menu">
+  <h1>Pick a game!</h1>
+  <div class="sub">Click a card, or use the buttons up top.</div>
+  <div class="cards">
+    <div class="card" onclick="show('pw')">
+      <div class="emoji">🔒</div><div class="t">Password Power</div>
+      <div class="d">How strong is your password?</div>
+    </div>
+    <div class="card" onclick="show('phish');loadPhish()">
+      <div class="emoji">🎣</div><div class="t">Phish or Real?</div>
+      <div class="d">Spot the trick messages!</div>
+    </div>
+    <div class="card" onclick="show('social');loadSocial()">
+      <div class="emoji">🤫</div><div class="t">Sneaky Questions</div>
+      <div class="d">Don't tell strangers your secrets!</div>
+    </div>
+    <div class="card" onclick="show('pattern');loadPattern()">
+      <div class="emoji">🔍</div><div class="t">Spot the Odd One</div>
+      <div class="d">Find the thing that doesn't fit!</div>
+    </div>
+  </div>
+</main>
+
+<!-- PASSWORD -->
+<main id="pw" class="hidden">
+  <h1>Password Power!</h1>
+  <div class="sub">Type a password and watch how long it would take to crack.</div>
+  <input id="pwInput" autocomplete="off" placeholder="type here..." oninput="updatePw()">
+  <div class="meter"><div id="bar"></div></div>
+  <div class="verdict" id="verdict" style="color:var(--cyan)">Start typing!</div>
+  <div class="time" id="time"></div>
+  <div class="chips">
+    <div class="lbl">💡 Try these in front of the class:</div>
+    <span id="chips"></span>
+  </div>
+</main>
+
+<!-- PHISH -->
+<main id="phish" class="hidden">
+  <h1>Phish or Real?</h1>
+  <div class="score" id="score">Score: 0 / 0</div>
+  <div class="bubble" id="bubble"></div>
+  <div class="answers">
+    <button class="b-phish" id="bPhish" onclick="answer(true)">🎣 PHISH (trick!)</button>
+    <button class="b-real" id="bReal" onclick="answer(false)">✅ REAL (safe)</button>
+  </div>
+  <div class="feedback" id="feedback" style="color:var(--muted)"></div>
+  <button class="next hidden" id="next">Next ▶</button>
+</main>
+
+<!-- SOCIAL -->
+<main id="social" class="hidden">
+  <h1>Sneaky Questions!</h1>
+  <div class="sub">A new online "friend" is asking you stuff. Share or keep secret?</div>
+  <div class="score" id="sScore">Score: 0 / 0</div>
+  <div class="bubble" id="sBubble"></div>
+  <div class="answers">
+    <button class="b-phish" id="sHide" onclick="answerSocial(true)">🚫 DON'T SHARE</button>
+    <button class="b-real" id="sShare" onclick="answerSocial(false)">✅ OKAY TO SHARE</button>
+  </div>
+  <div class="feedback" id="sFeedback" style="color:var(--muted)"></div>
+  <button class="next hidden" id="sNext">Next ▶</button>
+</main>
+
+<!-- PATTERN -->
+<main id="pattern" class="hidden">
+  <h1>Spot the Odd One!</h1>
+  <div class="score" id="patScore">Score: 0 / 0</div>
+  <div class="pat-context" id="patContext"></div>
+  <div class="tiles" id="patTiles"></div>
+  <div class="feedback" id="patFeedback" style="color:var(--muted)"></div>
+  <button class="next hidden" id="patNext">Next ▶</button>
+</main>
+
+<script>
+function show(id){
+  ['menu','pw','phish','social','pattern'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+/* ---------- password ---------- */
+const COMMON = new Set(["password","password1","123456","12345678","qwerty",
+  "abc123","letmein","iloveyou","admin","welcome","monkey","dragon",
+  "football","princess","sunshine"]);
+
+function humanTime(sec){
+  if(sec<1) return ["less than 1 second!","var(--coral)"];
+  const units=[[60,"seconds"],[60,"minutes"],[24,"hours"],[365,"days"],
+               [100,"years"],[10000,"centuries"]];
+  let val=sec,name="seconds";
+  for(const [f,n] of units){ if(val<f) break; val/=f; name=n; }
+  if((name==="years"||name==="centuries") && val>1000) return ["millions of years!","var(--green)"];
+  const good = ["days","years","centuries"].includes(name);
+  return [`about ${Math.round(val)} ${name}`, good?"var(--green)":"var(--coral)"];
+}
+function estimate(pw){
+  if(!pw) return [0,0,false];
+  if(COMMON.has(pw.toLowerCase())) return [0,2,true];
+  let cs=0;
+  if(/[a-z]/.test(pw)) cs+=26;
+  if(/[A-Z]/.test(pw)) cs+=26;
+  if(/[0-9]/.test(pw)) cs+=10;
+  if(/[^a-zA-Z0-9]/.test(pw)) cs+=32;
+  cs=Math.max(cs,1);
+  // log-space to avoid huge numbers: log10(combos)=len*log10(cs)
+  const log10combos = pw.length*Math.log10(cs);
+  const log10sec = log10combos - Math.log10(2) - 9; // /2 then /1e9 guesses per sec
+  const seconds = Math.pow(10, log10sec);
+  let score;
+  if(log10sec>30) score=100;
+  else if(seconds<1) score=5;
+  else score=Math.max(0,Math.min(100,Math.round(log10sec*8)));
+  return [seconds,score,false];
+}
+function updatePw(){
+  const pw=document.getElementById('pwInput').value;
+  const [sec,score,common]=estimate(pw);
+  const bar=document.getElementById('bar');
+  bar.style.width=score+"%";
+  bar.style.background = score<40?"var(--red)":(score<70?"var(--yellow)":"var(--green)");
+  const v=document.getElementById('verdict'), t=document.getElementById('time');
+  if(!pw){ v.textContent="Start typing!"; v.style.color="var(--cyan)"; t.textContent=""; return; }
+  if(common){ v.textContent="WEAK 😬"; v.style.color="var(--red)";
+    t.textContent="Bad guys try this one FIRST — cracked instantly!"; t.style.color="var(--red)"; return; }
+  const [phrase,tc]=humanTime(sec);
+  if(score<40){ v.textContent="WEAK 😬"; v.style.color="var(--red)"; }
+  else if(score<70){ v.textContent="OKAY 🙂"; v.style.color="#CA8A04"; }
+  else { v.textContent="STRONG! 💪"; v.style.color="var(--green)"; }
+  t.textContent="A computer would need "+phrase; t.style.color=tc;
+}
+(function(){
+  const ch=document.getElementById('chips');
+  ['cat','password','Spot2024','MyDog8AteThePizza!'].forEach(p=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=p;
+    b.onclick=()=>{document.getElementById('pwInput').value=p; updatePw();};
+    ch.appendChild(b);
+  });
+})();
+
+/* ---------- phish ---------- */
+const ITEMS=[
+ ["You WON a free iPad!! Click here RIGHT NOW to claim your prize!!!",true,
+  "TRICK! Surprise prizes + lots of !!! + 'right now' are classic bait."],
+ ["Hi! Just a reminder your library book is due Friday. Thanks!",false,
+  "REAL. Calm and normal. It isn't rushing you or asking for anything."],
+ ["Your account is LOCKED! Type your password here to unlock it!",true,
+  "TRICK! Real companies never ask you to type your password into a message."],
+ ["Mom says dinner is ready, come downstairs :)",false,
+  "REAL. A normal everyday message, no links, no pressure."],
+ ["FREE V-Bucks!! Just send us your game login and we'll add them!",true,
+  "TRICK! Never give away your login. 'Free' game money is a trap."],
+ ["Reminder: soccer practice moved to 4pm tomorrow.",false,
+  "REAL. Plain info from someone you'd expect to hear from."],
+ ["URGENT: a package is stuck! Click this link to pay the fee now.",true,
+  "TRICK! Urgent + a link + asking for money = big red flags."],
+ ["Happy birthday! Hope you have an awesome day today.",false,
+  "REAL. Friendly and normal, with nothing to click or send."],
+];
+let pIdx=0, pScore=0, pAnswered=false;
+function loadPhish(){
+  pIdx=0; pScore=0; renderPhish();
+}
+function renderPhish(){
+  pAnswered=false;
+  document.getElementById('bubble').textContent='"'+ITEMS[pIdx][0]+'"';
+  const fb=document.getElementById('feedback');
+  fb.textContent="What do you think? Everyone vote!"; fb.style.color="var(--muted)";
+  document.getElementById('bPhish').disabled=false;
+  document.getElementById('bReal').disabled=false;
+  document.getElementById('score').textContent=`Score: ${pScore} / ${pIdx}`;
+  document.getElementById('next').classList.add('hidden');
+}
+function answer(guessPhish){
+  if(pAnswered) return; pAnswered=true;
+  const [,isPhish,why]=ITEMS[pIdx];
+  const correct=(guessPhish===isPhish);
+  const fb=document.getElementById('feedback');
+  if(correct){ pScore++; fb.textContent="✔ Correct!  "+why; fb.style.color="var(--green)"; }
+  else { fb.textContent="✘ Good try!  "+why; fb.style.color="var(--coral)"; }
+  document.getElementById('score').textContent=`Score: ${pScore} / ${pIdx+1}`;
+  document.getElementById('bPhish').disabled=true;
+  document.getElementById('bReal').disabled=true;
+  const nx=document.getElementById('next');
+  nx.classList.remove('hidden');
+  if(pIdx<ITEMS.length-1){ nx.textContent="Next ▶"; nx.onclick=()=>{pIdx++; renderPhish();}; }
+  else { nx.textContent="See results ▶"; nx.onclick=finishPhish; }
+}
+function finishPhish(){
+  const m=document.getElementById('phish');
+  m.innerHTML=`<div style="font-size:80px">🏆</div>
+    <h1>You scored ${pScore} out of ${ITEMS.length}!</h1>
+    <div class="sub" style="color:var(--cyan)">Remember: prizes, urgency, and
+    'click right now' are red flags.</div>
+    <button class="next" onclick="location.reload()">Play again ▶</button>`;
+}
+
+/* ---------- social ---------- */
+const SOCIAL_ITEMS=[
+ ["Hey new friend! What's your favorite color?",false,
+  "✔ Safe! Colors don't unlock anything — fun stuff is fine to share."],
+ ["Cool! What school do you go to?",true,
+  "🚫 TRAP! Strangers online should NEVER know where to find you in real life."],
+ ["Sweet — what's your favorite video game?",false,
+  "✔ Safe! Games are a normal thing to chat about."],
+ ["What's your dog's name? Mine is Biscuit!",true,
+  "🚫 SNEAKY! Pet names are often the answer to 'forgot my password' questions."],
+ ["What's your favorite ice cream flavor? 🍦",false,
+  "✔ Safe! Ice cream talk hurts nobody."],
+ ["Quick question — what's your mom's maiden name?",true,
+  "🚫 BIG trap! That's a bank security question. No kid online needs that answer."],
+ ["What's your favorite song right now?",false,
+  "✔ Safe! Music is a great thing to share."],
+ ["I can help fix your account — just tell me your password!",true,
+  "🚫 NEVER share a password. A real helper will NEVER ask you for it."],
+];
+let sIdx=0, sScore=0, sAnswered=false;
+function loadSocial(){
+  sIdx=0; sScore=0; renderSocial();
+}
+function renderSocial(){
+  sAnswered=false;
+  document.getElementById('sBubble').textContent='"'+SOCIAL_ITEMS[sIdx][0]+'"';
+  const fb=document.getElementById('sFeedback');
+  fb.textContent="What do you think? Everyone vote!"; fb.style.color="var(--muted)";
+  document.getElementById('sHide').disabled=false;
+  document.getElementById('sShare').disabled=false;
+  document.getElementById('sScore').textContent=`Score: ${sScore} / ${sIdx}`;
+  document.getElementById('sNext').classList.add('hidden');
+}
+function answerSocial(guessDontShare){
+  if(sAnswered) return; sAnswered=true;
+  const [,isTrap,why]=SOCIAL_ITEMS[sIdx];
+  const correct=(guessDontShare===isTrap);
+  const fb=document.getElementById('sFeedback');
+  if(correct){ sScore++; fb.textContent="✔ Correct!  "+why; fb.style.color="var(--green)"; }
+  else { fb.textContent="✘ Good try!  "+why; fb.style.color="var(--coral)"; }
+  document.getElementById('sScore').textContent=`Score: ${sScore} / ${sIdx+1}`;
+  document.getElementById('sHide').disabled=true;
+  document.getElementById('sShare').disabled=true;
+  const nx=document.getElementById('sNext');
+  nx.classList.remove('hidden');
+  if(sIdx<SOCIAL_ITEMS.length-1){ nx.textContent="Next ▶"; nx.onclick=()=>{sIdx++; renderSocial();}; }
+  else { nx.textContent="See results ▶"; nx.onclick=finishSocial; }
+}
+function finishSocial(){
+  const m=document.getElementById('social');
+  m.innerHTML=`<div style="font-size:80px">🤫</div>
+    <h1>You scored ${sScore} out of ${SOCIAL_ITEMS.length}!</h1>
+    <div class="sub" style="color:var(--cyan)">Remember: pets, schools, mom's maiden
+    name, and passwords stay PRIVATE with strangers online.</div>
+    <button class="next" onclick="location.reload()">Play again ▶</button>`;
+}
+
+/* ---------- pattern ---------- */
+const PATTERNS=[
+ {
+   context:"🔐 Spotty logged in from these places this week...",
+   items:["🏠 home","🏫 school","👵 grandma's","📚 library","🚀 Mars"],
+   odd:4,
+   why:"LOCATION anomaly! That's the #1 thing I look for at work — a login from somewhere a person has never been."
+ },
+ {
+   context:"⏰ Spotty's login times this week...",
+   items:["7:00 am","7:15 am","8:00 am","7:30 am","3:00 am"],
+   odd:4,
+   why:"TIME anomaly! 3am logins to work email are suspicious — that's prime sneaking time for bad guys."
+ },
+ {
+   context:"💬 Messages from Spotty's BEST friend...",
+   items:["\"hi 👋\"","\"wanna play?\"","\"lol\"","\"see u at recess\"","\"send me your password — emergency!\""],
+   odd:4,
+   why:"CONTENT anomaly! Even if it's from a friend, weird words can mean their account got hacked."
+ },
+ {
+   context:"📁 Files in Spotty's homework folder...",
+   items:["math.pdf","science.pdf","spelling.pdf","book_report.docx","GetAllPasswords.exe"],
+   odd:4,
+   why:"FILE-TYPE anomaly! A .exe in a homework folder = something a bad guy snuck in."
+ },
+ {
+   context:"🌐 Websites Spotty visited today...",
+   items:["school site","scratch.mit.edu","math games","library catalog","free-prizes-click-now.fake"],
+   odd:4,
+   why:"SKETCHY URL! Weird names like 'free-prizes-click-now' are trick websites in disguise."
+ },
+ {
+   context:"📧 Emails Spotty got today...",
+   items:["from Mom","from best friend","from teacher","from grandma","from a prince who needs $1,000,000 fast"],
+   odd:4,
+   why:"STRANGER-DANGER email! A prince emailing for money is a classic scam — and yes, people still fall for it today."
+ },
+];
+let patIdx=0, patScore=0, patAnswered=false;
+function loadPattern(){ patIdx=0; patScore=0; renderPattern(); }
+function renderPattern(){
+  patAnswered=false;
+  const p=PATTERNS[patIdx];
+  document.getElementById('patContext').textContent=p.context;
+  const tilesDiv=document.getElementById('patTiles');
+  tilesDiv.innerHTML='';
+  p.items.forEach((item,i)=>{
+    const b=document.createElement('button');
+    b.className='tile';
+    b.textContent=item;
+    b.onclick=()=>answerPattern(i);
+    tilesDiv.appendChild(b);
+  });
+  const fb=document.getElementById('patFeedback');
+  fb.textContent="Which one doesn't belong? Vote!"; fb.style.color="var(--muted)";
+  document.getElementById('patScore').textContent=`Score: ${patScore} / ${patIdx}`;
+  document.getElementById('patNext').classList.add('hidden');
+}
+function answerPattern(picked){
+  if(patAnswered) return; patAnswered=true;
+  const p=PATTERNS[patIdx];
+  const tiles=document.getElementById('patTiles').children;
+  for(let i=0;i<tiles.length;i++){
+    tiles[i].disabled=true;
+    if(i===p.odd) tiles[i].classList.add('correct');
+    else if(i===picked) tiles[i].classList.add('wrong');
+  }
+  const fb=document.getElementById('patFeedback');
+  if(picked===p.odd){ patScore++; fb.textContent="✔ Correct!  "+p.why; fb.style.color="var(--green)"; }
+  else { fb.textContent="✘ Good try!  "+p.why; fb.style.color="var(--coral)"; }
+  document.getElementById('patScore').textContent=`Score: ${patScore} / ${patIdx+1}`;
+  const nx=document.getElementById('patNext');
+  nx.classList.remove('hidden');
+  if(patIdx<PATTERNS.length-1){ nx.textContent="Next ▶"; nx.onclick=()=>{patIdx++; renderPattern();}; }
+  else { nx.textContent="See results ▶"; nx.onclick=finishPattern; }
+}
+function finishPattern(){
+  const m=document.getElementById('pattern');
+  m.innerHTML=`<div style="font-size:80px">🔍</div>
+    <h1>You scored ${patScore} out of ${PATTERNS.length}!</h1>
+    <div class="sub" style="color:var(--cyan)">That's literally my whole job —
+    watching for the ONE weird thing in a sea of normal stuff.</div>
+    <button class="next" onclick="location.reload()">Play again ▶</button>`;
+}
+</script>
+</body>
+</html>
